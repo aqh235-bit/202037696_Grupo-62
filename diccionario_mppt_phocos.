@@ -1,0 +1,97 @@
+
+# Diccionario anidado de registros MPPT PHOCOS.
+mppt_phocos = {
+    "0x10": {
+        "hardware_source": "PV_ARRAY",
+        "max_safe_value": 150.0,
+        "system_flag": True
+    },
+    "0x11": {
+        "hardware_source": "BATTERY",
+        "max_safe_value": 60.0,
+        "system_flag": True
+    },
+    "0x15": {
+        "hardware_source": "LOAD_RELAY",
+        "max_safe_value": 20.0,
+        "system_flag": False
+    }
+}
+
+# Crea un índice para buscar por nombre del registro.
+indice_nombres = {}
+
+for direccion, datos in mppt_phocos.items():
+    nombre = datos.get("hardware_source", "")
+    indice_nombres[nombre.upper()] = direccion
+
+# Configura el límite máximo de consultas permitidas.
+MAX_CONSULTAS = 10
+contador = 0
+
+print("=" * 50)
+print("       SISTEMA DE CONSULTA SEGURA MPPT PHOCOS")
+print("=" * 50)
+print("Registros disponibles: 0x10, 0x11, 0x15")
+print("Nombres: PV_ARRAY, BATTERY, LOAD_RELAY")
+print(f"Máximo de consultas permitidas: {MAX_CONSULTAS}")
+print("Escriba SALIR para finalizar el programa.")
+
+# Ejecuta el ciclo de búsqueda con límite de consultas.
+while contador < MAX_CONSULTAS:
+    consulta = input(
+        "\nIngrese la dirección o nombre del registro: "
+    ).strip()
+
+    # Permite finalizar el programa mediante SALIR.
+    if consulta.upper() == "SALIR":
+        print("\nPrograma finalizado por el usuario.")
+        break
+
+    # Cuenta cada consulta realizada.
+    contador += 1
+
+    # Reconoce direcciones hexadecimales.
+    if consulta.lower().startswith("0x"):
+        direccion = consulta.lower()
+    else:
+        # Busca el registro mediante su nombre.
+        direccion = indice_nombres.get(consulta.upper())
+
+    # Consulta el diccionario mediante el método seguro get().
+    datos = mppt_phocos.get(direccion)
+
+    # Valida si el registro solicitado existe.
+    if datos is None:
+        print("\nERROR: El registro solicitado no existe.")
+        print("Verifique la dirección o el nombre ingresado.")
+    else:
+        # Muestra las especificaciones del registro.
+        print("\n" + "-" * 45)
+        print("      ESPECIFICACIONES DEL REGISTRO")
+        print("-" * 45)
+        print(f"Dirección hexadecimal: {direccion}")
+        print(
+            f"Fuente de hardware: "
+            f"{datos.get('hardware_source', 'No disponible')}"
+        )
+        print(
+            f"Valor máximo seguro: "
+            f"{datos.get('max_safe_value', 'No disponible')}"
+        )
+        print(
+            f"Indicador del sistema: "
+            f"{datos.get('system_flag', 'No disponible')}"
+        )
+        print("-" * 45)
+        print("Consulta realizada correctamente.")
+
+    # Muestra el control numérico de consultas.
+    print(f"Consultas realizadas: {contador}/{MAX_CONSULTAS}")
+
+# Informa cuando se alcanza el límite de consultas.
+if contador >= MAX_CONSULTAS:
+    print("\nSe alcanzó el límite máximo de consultas.")
+    print("El programa finalizó de forma controlada.")
+
+print("\nFin del sistema de consulta.")
